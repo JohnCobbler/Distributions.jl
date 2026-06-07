@@ -30,8 +30,14 @@ partype(d::ReshapedDistribution) = partype(d.dist)
 params(d::ReshapedDistribution) = (d.dist, d.dims)
 
 function insupport(d::ReshapedDistribution{N}, x::AbstractArray{<:Real,N}) where {N}
-    return size(d) == size(x) && insupport(d.dist, reshape(x, size(d.dist)))
+    return size(d) == size(x) && _insupport_scalar(insupport(d.dist, reshape(x, size(d.dist))))
 end
+
+# A univariate inner distribution has size `()`, so the reshaped argument is a
+# 0-dimensional array and the array `insupport` method returns a 0-dimensional
+# `BitArray`. Unwrap it to a `Bool` so the reshaped `insupport` is scalar.
+_insupport_scalar(b::Bool) = b
+_insupport_scalar(b::AbstractArray{Bool,0}) = b[]
 
 mean(d::ReshapedDistribution) = reshape(mean(d.dist), size(d))
 var(d::ReshapedDistribution) = reshape(var(d.dist), size(d))

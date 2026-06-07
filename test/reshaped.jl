@@ -148,4 +148,16 @@
             @test cov(v) == kron(V, U)
         end
     end
+
+    @testset "insupport on reshaped univariate returns a Bool (#2026)" begin
+        d = reshape(Normal(), 1)
+        @test insupport(d, [0.5]) === true
+        @test insupport(d, [0.5]) isa Bool
+        @test insupport(reshape(truncated(Normal(); lower=0), 1), [-1.0]) === false
+        @test insupport(d, [0.5, 0.5]) === false   # size mismatch
+
+        # multivariate inner distribution already returns a Bool, unchanged
+        dmv = reshape(MvNormal(zeros(2), I), (1, 2))
+        @test insupport(dmv, reshape([0.0, 0.0], (1, 2))) isa Bool
+    end
 end

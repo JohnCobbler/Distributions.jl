@@ -158,12 +158,8 @@ end
 @_delegate_statsfuns Binomial binom n p
 
 function rand(rng::AbstractRNG, d::Binomial)
-    p, n = d.p, d.n
-    if p <= 0.5
-        r = p
-    else
-        r = 1.0-p
-    end
+    p, n = Float64(d.p), d.n
+    r = p <= 0.5 ? p : 1.0 - p
     if r*n <= 10.0
         y = rand(rng, BinomialGeomSampler(n,r))
     else

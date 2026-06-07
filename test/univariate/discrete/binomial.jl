@@ -42,4 +42,11 @@ end
 @test isplatykurtic(Bernoulli(0.5))
 @test ismesokurtic(Normal(0.0, 1.0))
 @test isleptokurtic(Laplace(0.0, 1.0))
+
+# rand works for Float32 p in both p <= 0.5 and p > 0.5 branches and both samplers (#1914)
+@test rand(Binomial(100, 0.3f0)) isa Int   # p <= 0.5, TPESampler
+@test rand(Binomial(100, 0.7f0)) isa Int   # p > 0.5, TPESampler
+@test rand(Binomial(5, 0.1f0)) isa Int     # p <= 0.5, GeomSampler (r*n <= 10)
+@test rand(Binomial(5, 0.9f0)) isa Int     # p > 0.5, GeomSampler
+@test rand(Binomial(100, 0.3)) isa Int     # Float64 p unchanged
 end
